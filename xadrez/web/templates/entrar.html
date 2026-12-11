@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import token %}
+{% block titulo %}Administração{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao entrar">{{ token() }}
+  <img class="brasao" src="{{ url_for('static', filename='brasao.png') }}" alt="Corpo de Bombeiros Militar de Minas Gerais">
+  <h1>{{ 'Crie a senha administrativa' if primeiro else 'Administração' }}</h1>
+  {% if not primeiro %}<input type="hidden" name="proximo" value="{{ proximo }}">{% endif %}
+  <label>Senha <input type="password" name="senha" required autofocus autocomplete="{{ 'new-password' if primeiro else 'current-password' }}"></label>
+  {% if primeiro %}<label>Repita a senha <input type="password" name="repetir" required autocomplete="new-password"></label>
+  <p class="nota">Ela protege o lançamento de resultados. O telão é público e não pede senha.</p>{% endif %}
+  <button class="botao primario">{{ 'Criar senha' if primeiro else 'Entrar' }}</button>
+  <a href="{{ url_for('publico.tela') }}">Ver o telão</a>
+</form>
+{% endblock %}

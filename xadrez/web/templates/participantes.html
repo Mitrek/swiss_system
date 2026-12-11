@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import botao, token %}
+{% block titulo %}Participantes{% endblock %}
+{% block conteudo %}
+<h1>Participantes <small>{{ t.ativos|length }} ativos</small></h1>
+{% if t.ativos|length % 2 %}<p class="aviso alerta">Número ímpar: a cada rodada um jogador recebe W.O. administrativo (1 ponto) e arbitra.</p>{% endif %}
+<form id="novo" method="post" class="cartao linha-form">{{ token() }}
+  <label class="cresce">Nome <input name="nome" required maxlength="80" autocomplete="off" autofocus></label>
+  <label>Rating <input name="rating" inputmode="numeric" pattern="[0-9]{1,4}" value="1200" size="6"></label>
+  <button class="botao primario">Adicionar</button>
+</form>
+<table class="tabela">
+  <thead><tr><th>Nome</th><th class="num">Rating</th><th>Situação</th><th></th></tr></thead>
+  <tbody>
+  {% for j in jogadores %}
+  <tr class="{{ j.situacao }}">
+    <td><a href="{{ url_for('.participante', jid=j.id) }}">{{ j.nome }}</a></td>
+    <td class="num">{{ j.rating }}</td>
+    <td>{% if j.situacao == 'ativo' %}<span class="etiqueta ok">Ativo</span>{% elif j.situacao == 'inativo' %}<span class="etiqueta">Ausente</span>{% else %}<span class="etiqueta erro">Desistente</span>{% endif %}</td>
+    <td class="acoes-linha">
+      <details class="mais"><summary>Editar</summary><div class="menu largo">
+        <form method="post" action="{{ url_for('.editar_participante', jid=j.id) }}">{{ token() }}
+          <label>Nome <input name="nome" value="{{ j.nome }}" required maxlength="80"></label>
+          <label>Rating <input name="rating" value="{{ j.rating }}" inputmode="numeric" pattern="[0-9]{1,4}"></label>
+          <button class="botao primario">Salvar</button></form>
+        {% set url = url_for('.situacao_participante', jid=j.id) %}
+        {% if j.situacao != 'ativo' %}{{ botao(url, 'Reativar', espera='Verificando as próximas rodadas…', campos={'situacao': 'ativo'}) }}{% else %}
+        {{ botao(url, 'Marcar ausência temporária', confirmar='Marcar ' ~ j.nome ~ ' como ausente? Se tiver partida pendente, o adversário vence por W.O.', espera='Verificando as próximas rodadas…', campos={'situacao': 'inativo'}) }}
+        {{ botao(url, 'Registrar desistência', 'perigo', confirmar='Registrar a desistência de ' ~ j.nome ~ '? Se tiver partida pendente, o adversário vence por W.O.', espera='Verificando as próximas rodadas…', campos={'situacao': 'desistente'}) }}{% endif %}
+        {% if j.id not in jogaram %}{{ botao(url_for('.remover_participante', jid=j.id), 'Excluir', 'perigo', confirmar='Excluir ' ~ j.nome ~ ' do torneio?') }}{% endif %}
+      </div></details>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="4" class="vazio">Nenhum participante cadastrado.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<section class="cartao"><h2>Importar de planilha (CSV)</h2>
+  <p class="nota">Uma linha por participante: <code>nome;rating</code>. O Excel salva nesse formato em “Salvar como → CSV”.</p>
+  <form method="post" action="{{ url_for('.importar_csv') }}" enctype="multipart/form-data" class="linha-form">{{ token() }}
+    <input type="file" name="arquivo" accept=".csv,text/csv,text/plain" required><button class="botao">Importar</button></form>
+</section>
+{% endblock %}

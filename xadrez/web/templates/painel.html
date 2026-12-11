@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import botao %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h1>Painel</h1>
+<section class="proximo-passo">
+  {% if t.ativos|length < 2 %}
+    <p>Cadastre os participantes para começar.</p><a class="botao primario" href="{{ url_for('.participantes') }}">Cadastrar participantes</a>
+  {% elif estado == 'aguardando' %}
+    <p>{{ t.ativos|length }} participantes prontos.</p><a class="botao primario" href="{{ url_for('.rodada') }}">Preparar a 1ª rodada</a>
+  {% elif estado == 'andamento' %}
+    <p>Rodada {{ rodada.numero }} em andamento: {{ pendentes }} resultado{{ 's' if pendentes != 1 }} pendente{{ 's' if pendentes != 1 }}.</p><a class="botao primario" href="{{ url_for('.rodada') }}">Lançar resultados</a>
+  {% elif estado == 'concluida' %}
+    <p>Rodada {{ rodada.numero }} concluída.</p><a class="botao primario" href="{{ url_for('.rodada') }}">Preparar a rodada {{ rodada.numero + 1 }}</a>
+  {% else %}
+    <p>Torneio encerrado.</p><a class="botao primario" href="{{ url_for('.classificacao') }}">Ver classificação final</a>
+  {% endif %}
+</section>
+
+<dl class="numeros">
+  <div><dt>Rodada</dt><dd>{{ t.rodadas|length }}<small> de {{ t.total_rodadas }}</small></dd></div>
+  <div><dt>Participantes ativos</dt><dd>{{ t.ativos|length }}</dd></div>
+  <div><dt>Partidas concluídas</dt><dd>{{ concluidas }}</dd></div>
+  <div><dt>Partidas pendentes</dt><dd>{{ pendentes }}</dd></div>
+</dl>
+
+<div class="colunas">
+  <section class="cartao">
+    <h2>Arbitragem</h2>
+    {% if rodada %}
+    <p><small>Árbitro da rodada {{ rodada.numero }}</small><b class="grande">{{ jogador(rodada.arbitro) or '—' }}</b></p>
+    <p><small>Substituto</small>{{ jogador(rodada.substituto) or '—' }}</p>
+    {% if rodada.folga %}<p><small>W.O. administrativo</small>{{ jogador(rodada.folga) }}</p>{% endif %}
+    {% else %}<p class="vazio">Definida ao publicar a 1ª rodada.</p>{% endif %}
+  </section>
+  <section class="cartao">
+    <h2>Rodadas futuras</h2>
+    <p class="situacao {{ plano.nivel }}">{{ plano.texto }}</p>
+    {% if plano.nivel == 'erro' and t.rodadas %}<a class="botao" href="{{ url_for('.alternativas') }}" data-espera="Analisando alternativas…">Ver alternativas</a>{% endif %}
+    {% if rodada %}<p class="nota">Última rodada gerada por: {{ ORIGENS.get(rodada.origem, rodada.origem) }}<br>{{ SITUACOES_SOLVER.get(rodada.situacao_solver, '') }}</p>{% endif %}
+  </section>
+  <section class="cartao">
+    <h2>Torneio</h2>
+    <p>{{ cfg.data|data }}{% if cfg.horario %}, {{ cfg.horario }}{% endif %}{% if cfg.encerramento %} – previsão de término {{ cfg.encerramento }}{% endif %}</p>
+    <p>Sistema suíço · {{ t.total_rodadas }} rodadas · ritmo {{ cfg.ritmo }}</p>
+    {% if lideres %}<ol class="lideres">{% for x in lideres %}<li><span>{{ jogador(x.id) }}</span><b>{{ x.pontos|pontos }}</b></li>{% endfor %}</ol>{% endif %}
+  </section>
+</div>
+{% endblock %}

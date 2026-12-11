@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torneio de xadrez</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='publico.css') }}">
+  <script src="{{ url_for('static', filename='publico.js') }}" defer></script>
+</head>
+<body data-url="{{ url_for(bp ~ '.estado') }}">
+  <header>
+    <img class="brasao" src="{{ url_for('static', filename='brasao.png') }}" alt="Corpo de Bombeiros Militar de Minas Gerais">
+    <h1 id="nome">Torneio de xadrez</h1>
+    <button id="ao-vivo" type="button" hidden>Voltar à rodada atual <span></span></button>
+    <div class="progresso">
+      <div class="navegar">
+        <button id="anterior" type="button" aria-label="Rodada anterior" hidden>‹</button>
+        <strong id="rodada" aria-live="polite"></strong>
+        <button id="seguinte" type="button" aria-label="Rodada seguinte" hidden>›</button>
+      </div>
+      <div id="barra"></div>
+    </div>
+  </header>
+  <main>
+    <section class="confrontos"><h2 id="titulo-mesas">Confrontos</h2><ol id="mesas"></ol><p id="arbitragem"></p></section>
+    <section class="classificacao"><h2 id="titulo-classificacao">Classificação</h2>
+      <table><thead><tr><th></th><th>Jogador</th><th>Pontos</th><th title="Buchholz com corte">Buch.</th><th class="ved">V&nbsp;E&nbsp;D</th></tr></thead><tbody id="tabela"></tbody></table></section>
+  </main>
+  <div id="vazio" hidden><img class="brasao" src="{{ url_for('static', filename='brasao.png') }}" alt=""><p id="vazio-texto"></p></div>
+  <div id="conexao" role="alert" hidden>Sem conexão com o servidor. Tentando novamente…</div>
+</body>
+</html>

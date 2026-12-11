@@ -1,0 +1,141 @@
+{
+  "simulacoes": 10000,
+  "semente_inicial": 200000,
+  "semente_final": 209999,
+  "duracao_s": 310.5,
+  "processos": 8,
+  "python": "3.14.3",
+  "rodadas_geradas": 69990,
+  "total_falhas": 0,
+  "falhas": [],
+  "tempo_por_rodada_s": {
+    "media": 0.0314,
+    "p50": 0.0284,
+    "p95": 0.0771,
+    "p99": 0.0968,
+    "max": 0.1404
+  },
+  "contadores": {
+    "ajuste_proposto": 23205,
+    "beco_evitado_rodada_5": 201,
+    "beco_sem_saida_evitado": 201,
+    "correcoes": 6872,
+    "encerrado_antes": 5,
+    "inviavel_comprovado": 10,
+    "modelo_conjunto": 83,
+    "mudancas_elenco": 9662,
+    "origem_MANUAL": 23004,
+    "origem_PLANO_CONTINGENCIA": 4987,
+    "origem_SOLVER": 41999,
+    "situacao_OTIMA": 41999,
+    "situacao_VALIDA_SEM_GARANTIA": 27991
+  },
+  "torneios_com_inviabilidade_comprovada": [
+    {
+      "semente": 200594,
+      "n": 11,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 201913,
+      "n": 11,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 202570,
+      "n": 13,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 203150,
+      "n": 12,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 204507,
+      "n": 12,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 205376,
+      "n": 12,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 205893,
+      "n": 12,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 206406,
+      "n": 11,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 207455,
+      "n": 12,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    },
+    {
+      "semente": 209683,
+      "n": 11,
+      "cenario": "desistencias",
+      "rodadas_jogadas": 6
+    }
+  ],
+  "qualidade_medida_em": [
+    "normal"
+  ],
+  "diferenca_pontos_meios": {
+    "0": 35768,
+    "1": 15717,
+    "2": 8703,
+    "3": 2656,
+    "4": 2223,
+    "5": 614,
+    "6": 745,
+    "7": 111,
+    "8": 186,
+    "9": 4,
+    "10": 4
+  },
+  "maior_desequilibrio_cor_por_torneio": {
+    "1": 970,
+    "2": 715
+  },
+  "jogadores_com_3_cores_seguidas": 4,
+  "por_jogadores": {
+    "7": 394,
+    "8": 401,
+    "9": 424,
+    "10": 420,
+    "11": 2853,
+    "12": 2803,
+    "13": 2705
+  },
+  "por_cenario": {
+    "entra_e_sai": 1666,
+    "normal": 1685,
+    "organizador_adverso": 1648,
+    "apertado": 1639,
+    "falhas_solver": 1679,
+    "desistencias": 1683
+  },
+  "por_estilo": {
+    "aleatorio": 1692,
+    "dominante": 1664,
+    "parelhos": 1639,
+    "wo_frequente": 1651,
+    "rating": 1669,
+    "empates": 1685
+  }
+}

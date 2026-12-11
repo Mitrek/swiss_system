@@ -1,0 +1,48 @@
+{% from '_macros.html' import token %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf() }}">
+  <title>{% block titulo %}{% endblock %}{% if cfg %} · {{ cfg.nome }}{% endif %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+</head>
+<body {% if f %}data-versao="{{ f.versao }}" data-url-versao="{{ url_for('.versao') }}"{% endif %}{% if demo %} class="demo"{% endif %}>
+{% if f %}
+<header class="topo">
+  <div class="marca"><img class="brasao" src="{{ url_for('static', filename='brasao.png') }}" alt="Corpo de Bombeiros Militar de Minas Gerais">
+    <div><b>{{ cfg.nome }}</b><small>{% if t.rodadas %}Rodada {{ t.rodadas|length }} de {{ t.total_rodadas }}{% else %}Não iniciado{% endif %}</small></div></div>
+  <nav aria-label="Páginas">
+    {% for ponto, nome in (('painel', 'Painel'), ('rodada', 'Rodada'), ('classificacao', 'Classificação'), ('participantes', 'Participantes'), ('historico', 'Histórico'), ('configuracoes', 'Configurações')) %}
+    <a href="{{ url_for('.' ~ ponto) }}"{% if request.endpoint.endswith('.' ~ ponto) %} aria-current="page"{% endif %}>{{ nome }}</a>
+    {% endfor %}
+    <a class="extra" href="{{ url_for(tela_publica) }}" target="_blank">Telão ↗</a>
+    {% if demo %}<a class="extra" href="{{ url_for('admin.painel') }}">Sair da demonstração</a>
+    {% else %}<a class="extra" href="{{ url_for('demo_admin.painel') }}">Demonstração</a>{% endif %}
+    <form method="post" action="{{ url_for('sair') }}">{{ token() }}<button class="link">Sair</button></form>
+  </nav>
+</header>
+{% if demo %}
+<div class="faixa-demo"><b>Modo de demonstração</b> <span>Dados fictícios, separados do torneio real.</span>
+  <div>
+  <form method="post" action="{{ url_for('.demo_passo') }}" data-espera="Simulando…">{{ token() }}<button class="botao pequeno">{% if t.rodadas and not t.rodada_atual.concluida %}Simular resultados{% else %}Gerar próxima rodada{% endif %}</button></form>
+  <form method="post" action="{{ url_for('.demo_tudo') }}" data-espera="Simulando o torneio inteiro…">{{ token() }}<button class="botao pequeno">Simular torneio inteiro</button></form>
+  <form method="post" action="{{ url_for('.demo_reiniciar') }}" data-confirmar="Reiniciar a demonstração? Os dados fictícios serão apagados.">{{ token() }}<button class="botao pequeno">Reiniciar</button></form>
+  </div></div>
+{% endif %}
+{% endif %}
+<main id="conteudo">
+  <div class="avisos" role="status">
+  {% for categoria, msg in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}">{{ msg }}</p>
+  {% endfor %}
+  </div>
+  {% block conteudo %}{% endblock %}
+</main>
+<div id="espera" hidden><div><span class="giro"></span><p></p></div></div>
+<dialog id="dialogo"><p></p><div class="botoes"></div></dialog>
+</body>
+</html>

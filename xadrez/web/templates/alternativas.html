@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import token %}
+{% block titulo %}Alternativas{% endblock %}
+{% macro opcao(tipo, titulo, texto, rotulo, campos={}, pares=[]) %}
+<section class="cartao"><h2>{{ titulo }}</h2><p>{{ texto }}</p>
+<form method="post" action="{{ url_for('.flexibilizar') }}" class="linha-form" data-espera="Aplicando e verificando…">{{ token() }}<input type="hidden" name="tipo" value="{{ tipo }}">
+{% for k, v in campos.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}{% for p in pares %}<input type="hidden" name="par" value="{{ p[0] }}-{{ p[1] }}">{% endfor %}
+<label class="cresce">Justificativa <input name="justificativa" required minlength="5" maxlength="300"></label><button class="botao">{{ rotulo }}</button></form></section>
+{% endmacro %}
+{% block conteudo %}
+<p><a href="{{ url_for('.rodada') }}">← Rodada</a></p>
+<h1>Alternativas para continuar</h1>
+<p class="situacao {{ plano.nivel }}">{{ plano.texto }}</p>
+<p>Nada é alterado até você escolher. Toda decisão fica registrada no histórico, e os resultados anteriores nunca mudam.</p>
+{% if alt.erro %}<p class="aviso erro">{{ alt.erro }}</p>{% endif %}
+{% if alt.novo_total %}{{ opcao('reduzir_rodadas', 'Encerrar com ' ~ alt.novo_total ~ ' rodadas', 'Ainda cabem ' ~ alt.rodadas_possiveis ~ ' rodada(s) sem repetir confrontos.', 'Reduzir para ' ~ alt.novo_total ~ ' rodadas', {'novo_total': alt.novo_total}) }}
+{% elif alt.rodadas_possiveis == 0 and t.rodadas %}{{ opcao('reduzir_rodadas', 'Encerrar o torneio agora', 'Nenhuma outra rodada é possível sem repetir confrontos. A classificação atual passa a ser a final.', 'Encerrar após a rodada ' ~ t.rodadas|length, {'novo_total': t.rodadas|length}) }}{% endif %}
+{% if alt.relaxar_wo == 'VIAVEL' %}{{ opcao('relaxar_wo', 'Permitir W.O. administrativo repetido', 'Volta a valer a regra literal: um jogador pode receber mais de um W.O. administrativo.', 'Permitir') }}{% endif %}
+{% if alt.liberar_pares_wo == 'VIAVEL' %}{{ opcao('liberar_pares_wo', 'Liberar confrontos decididos por W.O.', 'Jogadores emparceirados que não chegaram a jogar poderão se enfrentar.', 'Liberar') }}{% endif %}
+{% if alt.repeticoes %}<section class="cartao"><h2>Confrontos que precisariam se repetir</h2><ul>{% for x in alt.repeticoes %}<li>Rodada {{ x.rodada }}: {{ x.nomes[0] }} x {{ x.nomes[1] }}</li>{% endfor %}</ul>
+{% if not alt.repeticoes_minimo_provado %}<p class="nota">Talvez exista opção com menos repetições (tempo de cálculo esgotado).</p>{% endif %}</section>
+{{ opcao('repeticoes', 'Autorizar estas repetições', 'Conclui todas as rodadas repetindo apenas os confrontos acima.', 'Autorizar', {}, alt.repeticoes|map(attribute='par')|list) }}
+{% elif alt.repeticoes is defined %}<p class="aviso ok">Há solução sem repetir confrontos. <a href="{{ url_for('.rodada') }}">Volte à rodada</a> e gere a prévia.</p>{% endif %}
+<section class="cartao"><h2>Montar a rodada manualmente</h2><p>Escolha os confrontos; o sistema valida antes de confirmar.</p><a class="botao" href="{{ url_for('.ajuste') }}">Ajuste manual</a></section>
+{% endblock %}

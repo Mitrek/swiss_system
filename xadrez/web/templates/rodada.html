@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import botao, mesa, peca, token %}
+{% block titulo %}Rodada{% endblock %}
+{% block conteudo %}
+{% if previa %}
+{% set r = previa.rodada %}
+<h1>Prévia da rodada {{ r.numero }} <small>ainda não publicada</small></h1>
+<section class="cartao previa">
+  {% if previa.situacao == 'OTIMA' %}<p class="situacao ok">{{ SITUACOES_SOLVER[previa.situacao] }}</p>
+  {% elif sem_garantia %}<p class="situacao erro">Rodada válida, mas SEM garantia de continuidade.</p>
+  {% else %}<p class="situacao alerta">{{ SITUACOES_SOLVER[previa.causa or previa.situacao] }} · {{ ORIGENS.get(previa.origem, '') }}</p>{% endif %}
+  {% for m in previa.mensagens %}<p class="aviso alerta">{{ m }}</p>{% endfor %}
+  <table class="tabela confrontos"><thead><tr><th class="num">Mesa</th><th>Brancas</th><th class="num">Pts</th><th class="num">Pts</th><th>Pretas</th></tr></thead><tbody>
+  {% for b, p in r.mesas %}<tr><td class="num">{{ loop.index }}</td>
+    <td>{{ peca('b') }} {{ jogador(b) }} <small>{{ t.jogadores[b].rating }}</small></td><td class="num">{{ pontos[b]|pontos }}</td>
+    <td class="num">{{ pontos[p]|pontos }}</td><td>{{ peca('p') }} {{ jogador(p) }} <small>{{ t.jogadores[p].rating }}</small></td></tr>{% endfor %}
+  {% if r.folga %}<tr class="folga"><td></td><td colspan="4"><b>{{ jogador(r.folga) }}</b> recebe W.O. administrativo e arbitra a rodada</td></tr>{% endif %}
+  </tbody></table>
+  <div class="botoes">
+    {{ botao(url_for('.confirmar_rodada'), 'Confirmar e publicar a rodada ' ~ r.numero, 'primario', espera='Publicando…', campos={'numero': r.numero, 'versao': f.versao}) }}
+    <a class="botao" href="{{ url_for('.ajuste') }}">Ajustar manualmente</a>
+    {{ botao(url_for('.descartar_previa'), 'Descartar prévia', 'discreto') }}
+  </div>
+  <details><summary>Detalhes do cálculo e plano das próximas rodadas</summary>
+    {% if previa.etapas %}<table class="tabela compacta"><thead><tr><th>Objetivo, em ordem de prioridade</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>
+    {% for e in previa.etapas %}<tr><td>{{ e.nome }}</td><td class="num">{{ e.valor }}</td><td>{{ 'ótimo comprovado' if e.otimo else 'sem garantia' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+    <p class="nota">Calculado em {{ '%.2f'|format(previa.tempo) }} s{% if previa.conjunto %}, com o modelo de todas as rodadas restantes{% endif %}. O plano abaixo só garante que o torneio pode terminar; cada rodada será refeita com os resultados reais.</p>
+    {% for x in previa.plano %}<p class="plano"><b>R{{ x.numero }}</b> {% for a, b in x.mesas %}{{ jogador(a) }} x {{ jogador(b) }}{% if not loop.last %}; {% endif %}{% endfor %}{% if x.folga %} — W.O.: {{ jogador(x.folga) }}{% endif %}</p>{% endfor %}
+  </details>
+</section>
+{% elif pode_gerar %}
+<h1>{% if rodada %}Rodada {{ rodada.numero }} concluída{% else %}1ª rodada{% endif %}</h1>
+<section class="proximo-passo">
+  <p>{% if rodada %}Todos os resultados foram lançados.{% else %}{{ t.ativos|length }} participantes ativos, {{ t.total_rodadas }} rodadas.{% endif %}</p>
+  {{ botao(url_for('.gerar_previa'), 'Gerar prévia da rodada ' ~ t.numero_proxima, 'primario', espera='Calculando o emparceiramento e verificando as rodadas seguintes…') }}
+</section>
+{% elif not rodada %}
+<h1>1ª rodada</h1><p class="vazio">Cadastre ao menos dois participantes. <a href="{{ url_for('.participantes') }}">Ir para participantes</a></p>
+{% endif %}
+
+{% if podio and not previa %}
+<h1>Torneio encerrado</h1>
+<ol class="podio">{% for x in podio %}<li><span>{{ x.posicao }}º</span><b>{{ jogador(x.id) }}</b><small>{{ x.pontos|pontos }} pontos</small></li>{% endfor %}</ol>
+{% endif %}
+
+{% if rodada %}
+{% if estado == 'andamento' %}<h1>Rodada {{ rodada.numero }} <small>{{ rodada.pendentes }} pendente{{ 's' if rodada.pendentes != 1 }}</small></h1>
+{% else %}<h2>Resultados da rodada {{ rodada.numero }}</h2>{% endif %}
+<p class="arbitragem"><span>Árbitro: <b>{{ jogador(rodada.arbitro) }}</b></span> <span>Substituto: <b>{{ jogador(rodada.substituto) or '—' }}</b></span>{% if rodada.folga %} <span>W.O. administrativo: <b>{{ jogador(rodada.folga) }}</b> (+1 ponto)</span>{% endif %}</p>
+<div class="mesas">{% for m in mesas %}{{ mesa(m) }}{% endfor %}</div>
+{% if estado == 'andamento' and rodada.pendentes == rodada.partidas|length %}
+<details class="rodape"><summary>Cancelar a publicação desta rodada</summary>
+<form method="post" action="{{ url_for('.cancelar_rodada') }}" class="linha-form" data-confirmar="Cancelar a publicação da rodada {{ rodada.numero }}?">{{ token() }}
+<input type="hidden" name="numero" value="{{ rodada.numero }}"><label class="cresce">Motivo <input name="justificativa" maxlength="200"></label><button class="botao perigo">Cancelar rodada</button></form></details>
+{% endif %}
+{% endif %}
+{% if plano.nivel in ('alerta', 'erro') and t.rodadas and not previa %}<p class="situacao {{ plano.nivel }}">{{ plano.texto }} <a href="{{ url_for('.alternativas') }}" data-espera="Analisando alternativas…">Ver alternativas</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import mesa %}
+{% block titulo %}Histórico{% endblock %}
+{% block conteudo %}
+<h1>Histórico</h1>
+{% for r, mesas in rodadas %}
+<details class="cartao"{% if loop.first %} open{% endif %}><summary><b>Rodada {{ r.numero }}</b> <small>{% if r.concluida %}concluída{% else %}{{ r.pendentes }} pendente(s){% endif %} · árbitro: {{ jogador(r.arbitro) }}{% if r.folga %} · W.O. administrativo: {{ jogador(r.folga) }}{% endif %}</small></summary>
+  <div class="mesas">{% for m in mesas %}{{ mesa(m) }}{% endfor %}</div></details>
+{% else %}<p class="vazio">Nenhuma rodada publicada.</p>{% endfor %}
+<h2>Registro de alterações</h2>
+<table class="tabela compacta"><thead><tr><th>Quando</th><th>O quê</th><th>Detalhes</th></tr></thead><tbody>
+{% for a in auditoria %}<tr><td class="quando">{{ a.quando|quando }}</td><td>{{ a.acao }}</td><td>{{ a.detalhes }}</td></tr>{% else %}<tr><td colspan="3" class="vazio">Sem registros.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

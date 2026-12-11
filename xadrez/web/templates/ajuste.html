@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import token %}
+{% block titulo %}Ajuste manual{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('.rodada') }}">← Rodada</a></p>
+<h1>Ajuste manual <small>rodada {{ t.numero_proxima }}</small></h1>
+<p class="nota">Ao escolher um jogador, ele troca de lugar com quem estava ali. Confrontos já realizados ficam marcados em vermelho. Antes de ir para a prévia, o sistema confere tudo e verifica se as rodadas seguintes continuam possíveis.</p>
+{% macro lista(nome, atual) %}<select name="{{ nome }}" data-anterior="{{ atual }}">{% for j in ativos %}<option value="{{ j.id }}"{% if j.id == atual %} selected{% endif %}>{{ j.nome }} ({{ t.pontos()[j.id]|pontos }})</option>{% endfor %}</select>{% endmacro %}
+<form method="post" class="cartao ajuste" data-espera="Validando e verificando as próximas rodadas…" data-ja='{{ ja|tojson }}'>{{ token() }}
+  {% for a, b in confrontos %}
+  <fieldset class="confronto"><legend>Mesa {{ loop.index }}</legend>
+    <label>Brancas {{ lista('brancas', a) }}</label>
+    <button type="button" class="botao pequeno inverter" title="Inverter as cores">⇄</button>
+    <label>Pretas {{ lista('pretas', b) }}</label>
+    <span class="repetido" hidden>Já se enfrentaram</span>
+  </fieldset>
+  {% endfor %}
+  {% if folga %}<label>W.O. administrativo e arbitragem {{ lista('folga', folga) }}</label>{% endif %}
+  {% if codigo in ('repeticao', 'sem_garantia', 'justificativa') %}
+  <fieldset class="autorizar"><legend>Autorização expressa do organizador</legend>
+    <label class="marcar"><input type="checkbox" name="autorizar_repeticao"{% if 'autorizar_repeticao' in marcados %} checked{% endif %}> Autorizo a repetição de confronto já realizado</label>
+    <label class="marcar"><input type="checkbox" name="autorizar_sem_garantia"{% if 'autorizar_sem_garantia' in marcados %} checked{% endif %}> Autorizo publicar sem garantia de que as rodadas seguintes serão possíveis</label>
+    <label>Justificativa (ficará no histórico) <input name="justificativa" value="{{ justificativa }}" maxlength="300"></label>
+  </fieldset>
+  {% endif %}
+  <div class="botoes"><button class="botao primario">Validar e ir para a prévia</button><a class="botao discreto" href="{{ url_for('.rodada') }}">Voltar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ j.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('.participantes') }}">← Participantes</a></p>
+<h1>{{ j.nome }} <small>rating {{ j.rating }}{% if j.situacao != 'ativo' %} · {{ 'desistente' if j.situacao == 'desistente' else 'ausente' }}{% endif %}</small></h1>
+<dl class="numeros">
+  <div><dt>Posição</dt><dd>{% if posicao and t.rodadas %}{{ posicao }}º{% else %}—{% endif %}</dd></div>
+  <div><dt>Pontos</dt><dd>{{ linha.pontos|pontos }}</dd></div>
+  <div><dt>V / E / D</dt><dd>{{ linha.vitorias }} / {{ linha.empates }} / {{ linha.derrotas }}</dd></div>
+  <div><dt>Brancas / pretas</dt><dd>{{ linha.brancas }} / {{ linha.pretas }}</dd></div>
+</dl>
+<table class="tabela">
+  <thead><tr><th>Rodada</th><th>Adversário</th><th>Cor</th><th>Resultado</th><th class="num">Pontos</th></tr></thead>
+  <tbody>{% for e in eventos %}<tr><td>{{ e.rodada }}</td>
+    <td>{% if e.adversario %}<a href="{{ url_for('.participante', jid=e.adversario_id) }}">{{ e.adversario }}</a>{% else %}—{% endif %}</td>
+    <td>{{ e.cor or '—' }}</td><td>{{ e.texto }}</td><td class="num">{{ e.pontos|pontos }}</td></tr>
+  {% else %}<tr><td colspan="5" class="vazio">Nenhuma partida concluída.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

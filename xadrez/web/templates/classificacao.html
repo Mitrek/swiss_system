@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Classificação{% endblock %}
+{% block conteudo %}
+<h1>Classificação <small>{% if estado == 'encerrado' %}final{% elif rodada %}após {{ rodada.numero }} rodada{{ 's' if rodada.numero > 1 }}{% if estado == 'andamento' %} (em andamento){% endif %}{% endif %}</small></h1>
+<div class="rolagem"><table class="tabela classificacao">
+  <thead><tr><th class="num">Pos.</th><th>Nome</th><th class="num">Rating</th><th class="num">Pontos</th><th class="num" title="Buchholz com corte do pior resultado">Buch. corte</th><th class="num" title="Buchholz total">Buch. total</th><th class="num" title="Vitórias em partidas disputadas">V</th><th class="num">E</th><th class="num">D</th><th class="num" title="Vitórias com as pretas">V pretas</th><th class="num">Brancas</th><th class="num">Pretas</th><th class="num" title="W.O. administrativos">W.O. adm.</th><th>Desempate</th></tr></thead>
+  <tbody>{% for x in linhas %}<tr class="{{ t.jogadores[x.id].situacao }}">
+    <td class="num pos">{{ x.posicao }}</td><td><a href="{{ url_for('.participante', jid=x.id) }}">{{ jogador(x.id) }}</a></td><td class="num">{{ t.jogadores[x.id].rating }}</td><td class="num forte">{{ x.pontos|pontos }}</td>
+    <td class="num">{{ x.buchholz_corte|pontos }}</td><td class="num">{{ x.buchholz|pontos }}</td><td class="num">{{ x.vitorias }}</td><td class="num">{{ x.empates }}</td><td class="num">{{ x.derrotas }}</td><td class="num">{{ x.vitorias_pretas }}</td><td class="num">{{ x.brancas }}</td><td class="num">{{ x.pretas }}</td><td class="num">{{ x.folgas or '' }}</td>
+    <td><small>{% if not loop.first and x.definido_por != 'pontos' %}{{ CRITERIOS[x.definido_por] }}{% endif %}</small></td></tr>
+  {% else %}<tr><td colspan="14" class="vazio">Nenhum participante.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="nota">“Desempate” indica o critério que colocou o jogador abaixo de quem está na linha de cima. Ordem: Pontuação{% for c in t.criterios %} › {{ CRITERIOS[c] }}{% endfor %} › Sorteio. O rating não desempata.</p>
+<div class="botoes"><a class="botao" href="{{ url_for('.exportar', tipo='classificacao') }}">Exportar CSV</a></div>
+{% endblock %}

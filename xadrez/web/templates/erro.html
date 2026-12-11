@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}<section class="cartao entrar"><h1>{{ titulo }}</h1><p>{{ mensagem }}</p><a class="botao" href="{{ url_for('admin.painel') }}">Ir para o painel</a></section>{% endblock %}

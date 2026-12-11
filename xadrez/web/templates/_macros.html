@@ -1,0 +1,49 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf() }}">{% endmacro %}
+
+{# Formulário de um botão só #}
+{% macro botao(acao, texto, classe='', confirmar='', espera='', campos={}) %}
+<form method="post" action="{{ acao }}" class="em-linha"
+  {%- if confirmar %} data-confirmar="{{ confirmar }}"{% endif %}
+  {%- if espera %} data-espera="{{ espera }}"{% endif %}>
+  {{ token() }}
+  {% for k, v in campos.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button class="botao {{ classe }}">{{ texto }}</button>
+</form>
+{% endmacro %}
+
+{% macro peca(cor) %}<span class="peca {{ cor }}" title="{{ 'Brancas' if cor == 'b' else 'Pretas' }}"></span>{% endmacro %}
+
+{# Cartão de uma mesa, com lançamento de resultado em um clique #}
+{% macro mesa(m, editavel=True) %}
+<article class="mesa {{ 'feita' if m.resultado else 'pendente' }}" data-partida="{{ m.id }}"
+  data-revisao="{{ m.revisao }}" data-resultado="{{ m.resultado or '' }}"
+  data-nomes="{{ m.brancas.nome }} x {{ m.pretas.nome }}">
+  <div class="mesa-num"><span>Mesa</span><b>{{ m.mesa }}</b></div>
+  {% for cor, lado in (('b', m.brancas), ('p', m.pretas)) %}
+  <div class="lado {{ cor }}">
+    {{ peca(cor) }}
+    <div class="quem"><b>{{ lado.nome }}</b>
+      <small>rating {{ lado.rating }} · {{ lado.pontos }} {{ 'ponto' if lado.pontos in ('0','½','1') else 'pontos' }}</small></div>
+    {% if m.placar %}<span class="placar">{{ m.placar[0 if cor == 'b' else 1] }}</span>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="acoes">
+    {% if editavel %}
+    <div class="lancar" role="group" aria-label="Resultado da mesa {{ m.mesa }}">
+      {% for r, txt, dica in (('1-0', '1–0', 'Vitória das brancas'), ('1/2', '½–½', 'Empate'), ('0-1', '0–1', 'Vitória das pretas')) %}
+      <button type="button" data-res="{{ r }}" title="{{ dica }}" aria-pressed="{{ 'true' if m.resultado == r else 'false' }}">{{ txt }}</button>
+      {% endfor %}
+      <details class="mais"><summary title="W.O. e correções"{% if m.wo %} class="ativo"{% endif %}>W.O.</summary>
+        <div class="menu">
+          {% for r in ('WO-B', 'WO-P', 'WO-D') %}
+          <button type="button" data-res="{{ r }}" aria-pressed="{{ 'true' if m.resultado == r else 'false' }}">{{ RESULTADOS[r] }}</button>
+          {% endfor %}
+          {% if m.resultado %}<button type="button" data-res="" class="limpar">Voltar a pendente</button>{% endif %}
+        </div>
+      </details>
+    </div>
+    {% endif %}
+    {% if m.arbitro %}<small class="nota">Divergência nesta mesa: {{ m.arbitro }}</small>{% endif %}
+  </div>
+</article>
+{% endmacro %}

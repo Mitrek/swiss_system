@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import botao, token %}
+{% block titulo %}Configurações{% endblock %}
+{% block conteudo %}
+<h1>Configurações</h1>
+<form method="post" class="cartao formulario" data-espera="Salvando…">{{ token() }}
+  <h2>Torneio</h2>
+  <label class="toda">Nome <input name="nome" value="{{ cfg.nome }}" required maxlength="120"></label>
+  <label>Data <input type="date" name="data" value="{{ cfg.data }}"></label>
+  <label>Horário <input type="time" name="horario" value="{{ cfg.horario }}"></label>
+  <label>Previsão de encerramento <input type="time" name="encerramento" value="{{ cfg.encerramento }}"></label>
+  <label>Ritmo <input name="ritmo" value="{{ cfg.ritmo }}" maxlength="20"></label>
+  <label>Rodadas <input type="number" name="total_rodadas" value="{{ t.total_rodadas }}" min="{{ [t.rodadas|length, 1]|max }}" max="30" required></label>
+  <fieldset class="toda"><legend>W.O. administrativo (número ímpar de jogadores)</legend>
+    {% for k, v in POLITICAS.items() %}<label class="marcar"><input type="radio" name="politica_folga" value="{{ k }}"{% if cfg.politica_folga == k %} checked{% endif %}> {{ v }}</label>{% endfor %}
+    <p class="nota">Pela regra literal, se o número for ímpar em todas as rodadas, o jogador de maior rating recebe todos os W.O. e termina com a pontuação máxima sem jogar.</p></fieldset>
+  <fieldset class="toda"><legend>Critérios de desempate, em ordem (depois da pontuação; o último é sempre o sorteio)</legend>
+    <div class="criterios">{% for n in range(criterios_disponiveis|length) %}<label>{{ n + 1 }}º <select name="criterio"><option value="">—</option>{% for c in criterios_disponiveis %}<option value="{{ c }}"{% if t.criterios[n] is defined and t.criterios[n] == c %} selected{% endif %}>{{ CRITERIOS[c] }}</option>{% endfor %}</select></label>{% endfor %}</div></fieldset>
+  <div class="toda"><button class="botao primario">Salvar</button></div>
+</form>
+
+<section class="cartao" id="dados"><h2>Exportar</h2>
+  <div class="botoes"><a class="botao" href="{{ url_for('.exportar', tipo='classificacao') }}">Classificação (CSV)</a><a class="botao" href="{{ url_for('.exportar', tipo='partidas') }}">Partidas (CSV)</a><a class="botao" href="{{ url_for('.exportar', tipo='jogadores') }}">Participantes (CSV)</a><a class="botao" href="{{ url_for('.exportar', tipo='json') }}">Tudo (JSON)</a></div></section>
+
+<section class="cartao"><h2>Backups</h2>
+  <p class="nota">Feitos automaticamente ao publicar e ao concluir cada rodada. Restaurar substitui os dados atuais, que são salvos antes.</p>
+  {{ botao(url_for('.backup'), 'Fazer backup agora') }}
+  {% if backups %}<table class="tabela compacta"><tbody>{% for b in backups %}<tr><td><a href="{{ url_for('.baixar_backup', arquivo=b.name) }}">{{ b.stem }}</a></td><td class="acoes-linha"><details class="mais"><summary>Restaurar</summary><div class="menu largo"><form method="post" action="{{ url_for('.restaurar_backup', arquivo=b.name) }}">{{ token() }}<label>Digite RESTAURAR <input name="confirmacao" required autocomplete="off"></label><button class="botao perigo">Restaurar este backup</button></form></div></details></td></tr>{% endfor %}</tbody></table>{% endif %}
+  <form method="post" action="{{ url_for('.importar_backup') }}" enctype="multipart/form-data" class="linha-form">{{ token() }}
+    <label>Importar arquivo <input type="file" name="arquivo" accept=".db" required></label><label>Digite RESTAURAR <input name="confirmacao" required autocomplete="off"></label><button class="botao perigo">Importar</button></form>
+</section>
+
+{% if not demo %}<section class="cartao"><h2>Torneios</h2>
+  <table class="tabela compacta"><tbody>{% for arquivo, nome, atual in torneios %}<tr><td>{{ nome }}</td><td><small>{{ arquivo }}</small></td><td class="acoes-linha">{% if atual %}<span class="etiqueta ok">Em uso</span>{% else %}{{ botao(url_for('.abrir_torneio'), 'Abrir', 'pequeno', confirmar='Abrir “' ~ nome ~ '”? O telão passará a exibi-lo.', campos={'arquivo': arquivo}) }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+  <form method="post" action="{{ url_for('.novo_torneio') }}" class="linha-form" data-confirmar="Criar um novo torneio? O atual continua guardado, mas o telão passará a exibir o novo.">{{ token() }}<label class="cresce">Novo torneio <input name="nome" required maxlength="120" placeholder="Nome"></label><button class="botao">Criar</button></form></section>{% endif %}
+{% endblock %}

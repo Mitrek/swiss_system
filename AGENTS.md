@@ -21,6 +21,9 @@ emparceiramento pior a um torneio interrompido.
    `motor.solver` nem `motor.planejador`.
 10. **Escrita no banco só em `Banco.transacao()`**, e toda mudança chama `nova_versao()`.
 11. **Nenhum recurso externo:** sem CDN, fonte ou serviço da internet.
+12. **O museu (`xadrez/museu/`) não toca no torneio:** não importa `servicos`, `persistencia`
+    nem `motor`; escreve só em `instance/museu.db`, em `Museu.transacao()`. Soluções nunca
+    saem do servidor antes do acerto.
 
 ## Decisões do organizador
 
@@ -36,5 +39,7 @@ emparceiramento pior a um torneio interrompido.
   `CHECK` de `schema.sql`. A duplicação é proposital.
 - Mudança no esquema: incremente `VERSAO_ESQUEMA` e escreva a migração.
 - Nunca declare que os testes passaram sem executá-los.
+- Desafios do museu: só posições e soluções conferidas no projeto da exposição; na dúvida,
+  `"ativo": false`. Veja `docs/MUSEU.md`.
 
 Código, interface e documentação em português. Identificadores sem acento.

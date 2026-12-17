@@ -11,7 +11,10 @@
 <body data-url="{{ url_for(bp ~ '.estado') }}">
   <header>
     <img class="brasao" src="{{ url_for('static', filename='brasao.png') }}" alt="Corpo de Bombeiros Militar de Minas Gerais">
-    <h1 id="nome">Torneio de xadrez</h1>
+    <div class="titulo">
+      <h1 id="nome">Torneio de xadrez</h1>
+      <a id="museu" href="{{ url_for('museu.tela') }}">Museu interativo — teste suas habilidades ›</a>
+    </div>
     <button id="ao-vivo" type="button" hidden>Voltar à rodada atual <span></span></button>
     <div class="progresso">
       <div class="navegar">

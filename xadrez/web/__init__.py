@@ -11,11 +11,13 @@ from pathlib import Path
 
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 
+from ..museu.servico import Museu
 from ..persistencia.banco import ErroBanco
 from ..persistencia.registro import Registro
 from ..servicos import ErroRegra
 from . import visao
 from .admin import criar_blueprint
+from .museu import criar_blueprint_museu
 from .publico import criar_blueprint_publico
 
 PASTA_PADRAO = Path(__file__).resolve().parents[2] / "instance"
@@ -35,6 +37,11 @@ def criar_app(pasta: Path | str | None = None, **config) -> Flask:
     app.config.update(config)
     app.registro = registro
     _configurar_log(app, pasta)
+    # banco próprio: o museu nunca toca nos arquivos dos torneios
+    app.museu = Museu(pasta / "museu.db", **({"arquivo": app.config["MUSEU_DESAFIOS"]}
+                                             if "MUSEU_DESAFIOS" in app.config else {}))
+    for problema in app.museu.problemas:
+        app.logger.warning("Museu: desafio desativado (%s)", problema)
 
     app.jinja_env.filters.update(visao.FILTROS)
     # `csrf` precisa ser global: macros importadas não recebem o contexto da página
@@ -145,6 +152,7 @@ def criar_app(pasta: Path | str | None = None, **config) -> Flask:
     app.register_blueprint(criar_blueprint_publico("publico", demo=False))
     app.register_blueprint(criar_blueprint_publico("demo_publico", demo=True),
                            url_prefix="/demo")
+    app.register_blueprint(criar_blueprint_museu(), url_prefix="/museu")
     return app
 
 

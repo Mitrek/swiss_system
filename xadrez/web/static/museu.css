@@ -1,0 +1,251 @@
+/* Chess Arcade: só a página /museu carrega este arquivo. Tudo fica sob body.museu.
+   Paleta do projeto (cinza #3A454B, laranja #FC803F, bege #ECE3DB) em versão de fliperama:
+   fundo quase preto, placares com brilho e um toque de CRT que não passa sobre o tabuleiro. */
+body.museu {
+  --cinza: #3A454B; --laranja: #FC803F; --bege: #ECE3DB;
+  --fundo: #161b1e; --painel: #222a2e; --borda: #4b575e; --texto: #fffaf5; --suave: #b9b1a9;
+  --acerto: #5fe08a; --erro: #ff5d4f; --ouro: #ffd36a;
+  --clara: #ECE3DB; --escura: #a3765a;
+  --mono: "Cascadia Mono", Consolas, "Lucida Console", "DejaVu Sans Mono", "Roboto Mono", "Courier New", monospace;
+  --pecas: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "DejaVu Sans", "Arial Unicode MS", serif;
+  --lado: min(92vw, 64vh, 560px);
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% -10%, #2a3338 0%, var(--fundo) 60%) fixed, var(--fundo);
+  color: var(--texto); font-family: var(--mono); font-size: 16px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+.museu *, .museu *::before, .museu *::after { box-sizing: border-box; }
+.museu [hidden] { display: none !important; }
+.museu a { color: var(--laranja); }
+.museu h1, .museu h2, .museu h3, .museu h4 { margin: 0; letter-spacing: .06em; }
+.museu .placar { font-variant-numeric: tabular-nums; color: var(--laranja);
+  text-shadow: 0 0 6px rgba(252, 128, 63, .55); letter-spacing: .08em; }
+
+/* CRT: linhas de varredura e vinheta, discretas e sem bloquear cliques */
+.museu .crt { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .45) 100%); }
+.museu main, .museu .hud { position: relative; z-index: 2; }
+.museu main { width: min(1180px, 100%); margin: 0 auto; padding: 16px 14px 40px; }
+
+/* Botões de fliperama */
+.museu .botao { font: inherit; font-weight: 700; letter-spacing: .08em; color: var(--texto); cursor: pointer;
+  background: var(--cinza); border: 3px solid var(--bege); border-radius: 8px; padding: 10px 16px; min-height: 48px;
+  box-shadow: 0 4px 0 #0c0f10; transition: transform .06s, box-shadow .06s, background .15s; }
+.museu .botao:hover { background: #4a5960; }
+.museu .botao:active { transform: translateY(3px); box-shadow: 0 1px 0 #0c0f10; }
+.museu .botao:disabled { opacity: .45; cursor: default; transform: none; }
+.museu .botao.primario { background: var(--laranja); color: #1b1410; border-color: #ffd2b8; }
+.museu .botao.primario:hover { background: #ff9559; }
+.museu .botao.grande { font-size: 1.15em; padding: 12px 22px; }
+.museu .botao.icone { width: 48px; padding: 0; font-size: 1.3em; }
+.museu .botao[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+.museu .link { font: inherit; background: none; border: 0; color: var(--suave); cursor: pointer; padding: 10px 0; letter-spacing: .06em; }
+.museu .link:hover { color: var(--laranja); }
+.museu :focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+
+.museu .cartao { background: rgba(34, 42, 46, .92); border: 2px solid var(--borda); border-radius: 12px; padding: 16px; }
+.museu .selo { margin: 0; color: var(--laranja); letter-spacing: .3em; font-size: .78em; font-weight: 700; }
+.museu .rodape { text-align: center; margin: 22px 0 0; font-size: .85em; }
+.museu .erro { color: var(--erro); margin: 8px 0 0; font-weight: 700; }
+.museu .dica { color: var(--suave); font-size: .8em; margin: 8px 0 0; }
+
+/* --- Tela inicial ------------------------------------------------------------------- */
+.museu #tela-inicio { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 760px; margin: 0 auto; }
+.museu .logo { text-align: center; padding: 10px 0 4px; }
+.museu .logo .brasao { width: 72px; height: 72px; }
+.museu .logo h1 { font-size: clamp(2.6rem, 12vw, 5.2rem); line-height: 1; margin: 8px 0 4px; font-weight: 900;
+  color: var(--laranja); text-shadow: 3px 3px 0 #7a2f10, 0 0 18px rgba(252, 128, 63, .45); }
+.museu .logo h1 span:last-child { color: var(--bege); text-shadow: 3px 3px 0 var(--cinza), 0 0 18px rgba(236, 227, 219, .3); }
+.museu .logo .sub { margin: 0; letter-spacing: .45em; font-weight: 700; color: var(--bege); }
+.museu .lema { margin: 12px auto 0; max-width: 34em; color: var(--suave); }
+.museu .inicio label { display: block; font-weight: 700; letter-spacing: .12em; margin-bottom: 10px; color: var(--ouro); }
+.museu .piscante { animation: piscar 1.2s steps(2, start) infinite; }
+.museu .linha-apelido { display: flex; gap: 10px; flex-wrap: wrap; }
+.museu #apelido { flex: 1 1 12em; min-width: 0; font: inherit; font-size: 1.35em; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--laranja); background: #0f1315; border: 3px solid var(--borda); border-radius: 8px; padding: 8px 12px; min-height: 52px; }
+.museu #apelido:focus { border-color: var(--laranja); outline: none; }
+.museu .recorde { display: flex; align-items: baseline; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
+.museu .recorde span { color: var(--ouro); letter-spacing: .2em; font-weight: 700; }
+.museu .recorde strong { font-size: 2em; }
+.museu .recorde small { color: var(--suave); letter-spacing: .1em; }
+.museu .como ol { margin: 8px 0 0; padding-left: 1.4em; color: var(--suave); }
+.museu .como li { margin: 4px 0; } .museu .como b { color: var(--texto); }
+.museu h2 { font-size: 1em; color: var(--ouro); letter-spacing: .2em; }
+
+/* Ranking */
+.museu .ranking table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.museu .ranking th { text-align: left; font-size: .72em; color: var(--suave); letter-spacing: .14em; padding: 4px 6px; }
+.museu .ranking td { padding: 7px 6px; border-top: 1px dashed var(--borda); }
+.museu .ranking td:nth-child(1) { width: 2.6em; color: var(--suave); }
+.museu .ranking td:nth-child(2) { overflow-wrap: anywhere; letter-spacing: .06em; }
+.museu .ranking td:nth-child(3), .museu .ranking th:nth-child(3),
+.museu .ranking td:nth-child(4), .museu .ranking th:nth-child(4) { text-align: right; white-space: nowrap; }
+.museu .ranking td:nth-child(3) { color: var(--laranja); font-weight: 700; }
+.museu .ranking tr.primeiro td { color: var(--ouro); font-weight: 800; text-shadow: 0 0 8px rgba(255, 211, 106, .5);
+  background: rgba(255, 211, 106, .08); }
+.museu .ranking tr.primeiro td:nth-child(1)::before { content: "♛ "; }
+.museu .ranking tr.eu td { outline: 2px solid var(--laranja); outline-offset: -2px; }
+.museu .ranking .vazio { text-align: center; color: var(--suave); }
+
+/* --- Painel superior ------------------------------------------------------------------ */
+.museu .hud { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px;
+  background: #0f1315; border-bottom: 3px solid var(--laranja); padding: 8px 14px; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.museu .hud-marca { display: flex; flex-direction: column; line-height: 1; font-weight: 900; letter-spacing: .1em; font-size: .9em; }
+.museu .hud-marca b:first-child { color: var(--laranja); }
+.museu .hud dl { flex: 1; margin: 0; display: grid; grid-template-columns: 1.6fr 1.2fr 1fr .8fr; gap: 10px; }
+.museu .hud dt { font-size: .66em; color: var(--suave); letter-spacing: .18em; }
+.museu .hud dd { margin: 0; font-size: 1.2em; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.museu #hud-player { color: var(--bege); }
+.museu .hud .salto { animation: salto .5s ease-out; }
+
+/* --- Partida ------------------------------------------------------------------------- */
+.museu .jogo { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "ficha tabuleiro" "revelado tabuleiro"; align-items: start; }
+.museu .ficha { grid-area: ficha; background: rgba(34, 42, 46, .92); border: 2px solid var(--borda); border-radius: 12px; padding: 16px; }
+.museu .area-tabuleiro { grid-area: tabuleiro; position: relative; z-index: 3; }
+.museu .revelado { grid-area: revelado; border-color: var(--acerto); }
+.museu .fase-rotulo { margin: 0 0 6px; color: var(--laranja); font-weight: 800; letter-spacing: .18em; font-size: .85em; }
+.museu .estrelas { color: var(--ouro); letter-spacing: .1em; margin-left: 6px; }
+.museu #personalidade { font-size: 1.5em; color: var(--bege); text-transform: uppercase; }
+.museu .titulo-desafio { margin: 2px 0 10px; color: var(--suave); font-size: .9em; }
+.museu .contexto { margin: 0 0 12px; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #e6ddd4; }
+.museu .enunciado { margin: 0; padding: 10px 12px; border-left: 5px solid var(--laranja); background: rgba(252, 128, 63, .1);
+  font-weight: 800; font-size: 1.08em; }
+.museu .metas { margin: 10px 0 0; display: flex; gap: 10px; flex-wrap: wrap; font-size: .85em; }
+.museu .vez { padding: 3px 10px; border-radius: 20px; font-weight: 800; letter-spacing: .1em; }
+.museu .vez.brancas { background: var(--bege); color: #1b1410; }
+.museu .vez.pretas { background: #0f1315; color: var(--bege); border: 2px solid var(--bege); }
+.museu #progresso-lances { color: var(--suave); align-self: center; }
+
+/* Tabuleiro: casas são botões; as peças são caracteres Unicode, sem imagens externas */
+.museu .moldura { position: relative; width: var(--lado); padding: 6px; background: #0f1315;
+  border: 3px solid var(--cinza); border-radius: 10px; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(252, 128, 63, .18); }
+.museu .tabuleiro { width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr); user-select: none; touch-action: manipulation; }
+.museu .casa { position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center;
+  font-family: var(--pecas); font-size: calc(var(--lado) / 8 * .74); line-height: 1; background: var(--clara); color: inherit; }
+.museu .casa.escura { background: var(--escura); }
+.museu .casa:focus-visible { outline: 3px solid var(--ouro); outline-offset: -3px; z-index: 1; }
+.museu .casa .p { pointer-events: none; transition: transform .12s; }
+.museu .casa .p.w { color: #fffaf5; --c: #15191b;
+  text-shadow: .03em 0 var(--c), -.03em 0 var(--c), 0 .03em var(--c), 0 -.03em var(--c),
+               .02em .02em var(--c), -.02em -.02em var(--c), .02em -.02em var(--c), -.02em .02em var(--c); }
+.museu .casa .p.b { color: #1d2326; --c: rgba(255, 250, 245, .7);
+  text-shadow: .02em 0 var(--c), -.02em 0 var(--c), 0 .02em var(--c), 0 -.02em var(--c); }
+.museu .casa .coord { position: absolute; font-family: var(--mono); font-size: max(9px, calc(var(--lado) / 8 * .19));
+  font-weight: 700; line-height: 1; color: var(--escura); pointer-events: none; }
+.museu .casa.escura .coord { color: var(--clara); }
+.museu .casa .coord.col { right: 3px; bottom: 2px; }
+.museu .casa .coord.lin { left: 3px; top: 3px; }
+.museu .casa.ultimo { box-shadow: inset 0 0 0 999px rgba(255, 211, 106, .42); }
+.museu .casa.sel { box-shadow: inset 0 0 0 999px rgba(252, 128, 63, .75); }
+.museu .casa.sel .p { transform: scale(1.1); }
+.museu .casa.destino::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%;
+  background: rgba(27, 33, 36, .45); }
+.museu .casa.destino.captura::after { width: 92%; height: 92%; background: none; border: calc(var(--lado) / 100) solid rgba(27, 33, 36, .45); }
+.museu .casa.xeque { background: radial-gradient(circle, #ff5d4f 0%, rgba(255, 93, 79, .4) 55%, transparent 75%), var(--clara); }
+.museu .casa.escura.xeque { background: radial-gradient(circle, #ff5d4f 0%, rgba(255, 93, 79, .4) 55%, transparent 75%), var(--escura); }
+.museu .tabuleiro.bloqueado .casa { cursor: default; }
+.museu .tabuleiro.tremer { animation: tremer .4s; }
+.museu .moldura.acerto { border-color: var(--acerto); box-shadow: 0 0 0 2px #000, 0 0 30px rgba(95, 224, 138, .6); }
+
+.museu .carimbo { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-size: clamp(1.8rem, calc(var(--lado) / 7), 4.2rem); font-weight: 900; letter-spacing: .06em; text-align: center;
+  animation: carimbo 1.1s ease-out forwards; }
+.museu .carimbo.ok { color: var(--acerto); text-shadow: 4px 4px 0 #0b3b1d, 0 0 20px rgba(95, 224, 138, .8); }
+.museu .carimbo.nao { color: var(--erro); text-shadow: 4px 4px 0 #3b0f0b, 0 0 20px rgba(255, 93, 79, .8); }
+
+.museu .faixa { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 6px; min-height: 30px; flex-wrap: wrap; }
+.museu .mensagem { margin: 0; font-weight: 800; letter-spacing: .06em; }
+.museu .mensagem.ok { color: var(--acerto); } .museu .mensagem.nao { color: var(--erro); }
+.museu .sequencia { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+.museu .sequencia li { width: 22px; height: 22px; display: grid; place-items: center; font-size: 13px; font-weight: 900;
+  border-radius: 4px; border: 2px solid; }
+.museu .sequencia .A { color: #0b2b16; background: var(--acerto); border-color: var(--acerto); }
+.museu .sequencia .E { color: var(--erro); border-color: var(--erro); }
+.museu .sequencia .P { color: var(--suave); border-color: var(--suave); }
+.museu .sequencia li:last-child { animation: salto .4s ease-out; }
+.museu .controles { display: flex; gap: 10px; flex-wrap: wrap; }
+.museu .controles #next { margin-left: auto; animation: pulsar 1s ease-in-out infinite; }
+
+.museu .revelado h3 { color: var(--acerto); letter-spacing: .2em; font-size: 1em; }
+.museu .revelado h4 { color: var(--suave); font-size: .78em; letter-spacing: .2em; margin-top: 12px; }
+.museu .pontos-fase { margin: 6px 0 10px; font-weight: 800; color: var(--ouro); }
+.museu #explicacao { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; margin: 0; }
+.museu .variantes { margin: 6px 0 12px; padding-left: 1.2em; }
+.museu .variantes li { margin: 3px 0; font-weight: 700; }
+.museu .variantes li:first-child { color: var(--laranja); }
+.museu .ressalva, .museu .fonte { margin: 10px 0 0; color: var(--suave); font-size: .8em;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+
+/* --- Encerramento ---------------------------------------------------------------------- */
+.museu #tela-fim { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+.museu .fim { text-align: center; }
+.museu .fim h1 { font-size: clamp(2.4rem, 11vw, 4.4rem); font-weight: 900; color: var(--laranja);
+  text-shadow: 3px 3px 0 #7a2f10, 0 0 18px rgba(252, 128, 63, .45); margin: 6px 0; }
+.museu .fim.campeao h1 { color: var(--ouro); text-shadow: 3px 3px 0 #6b4f0c, 0 0 22px rgba(255, 211, 106, .6); }
+.museu .recorde-novo { color: var(--ouro); font-weight: 900; letter-spacing: .14em; font-size: 1.3em; margin: 4px 0;
+  animation: piscar .7s steps(2, start) infinite; }
+.museu .fim-nome { font-size: 1.3em; color: var(--bege); letter-spacing: .14em; margin: 4px 0 14px; }
+.museu .fim-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.museu .fim-numeros div { background: #0f1315; border: 2px solid var(--borda); border-radius: 8px; padding: 8px; }
+.museu .fim-numeros dt { font-size: .7em; color: var(--suave); letter-spacing: .2em; }
+.museu .fim-numeros dd { margin: 0; font-size: 1.5em; font-weight: 900; }
+.museu .fim .sequencia { justify-content: center; margin-bottom: 16px; }
+.museu .fim .controles { justify-content: center; }
+.museu .fim .controles #next { margin: 0; }
+
+/* Transição de fase */
+.museu .faixa-fase { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center;
+  background: rgba(10, 13, 14, .88); animation: faixa 1.5s ease-in-out forwards; pointer-events: none; }
+.museu .faixa-fase p { margin: 0; font-size: clamp(2rem, 9vw, 4rem); font-weight: 900; letter-spacing: .12em; color: var(--bege); }
+.museu .faixa-fase strong { font-size: clamp(1.4rem, 6vw, 2.6rem); color: var(--ouro); letter-spacing: .3em;
+  animation: piscar .4s steps(2, start) infinite; }
+
+/* Celebração (TOP 10) */
+.museu .festa { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.museu .festa i { position: absolute; top: -20px; width: 10px; height: 10px; animation: cair linear forwards; }
+
+.museu .conexao { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40;
+  background: var(--erro); color: #1b0d0b; font-weight: 800; padding: 10px 16px; border-radius: 8px; }
+.museu dialog { color: var(--texto); max-width: min(92vw, 420px); border-color: var(--laranja); }
+.museu dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.museu dialog p { margin: 0 0 16px; font-weight: 700; }
+.museu dialog .controles { justify-content: flex-end; }
+
+@keyframes piscar { to { visibility: hidden; } }
+@keyframes pulsar { 50% { transform: scale(1.05); } }
+@keyframes salto { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes tremer { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes carimbo { 0% { transform: scale(2.2) rotate(-8deg); opacity: 0; } 15% { transform: scale(1) rotate(-8deg); opacity: 1; }
+  75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-8deg); } }
+@keyframes faixa { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cair { to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(720deg); } }
+
+/* --- Celular ------------------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .museu .jogo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ficha" "tabuleiro" "revelado"; justify-items: center; }
+  .museu .ficha { width: 100%; }
+  .museu .area-tabuleiro { width: var(--lado); }
+  body.museu { --lado: min(94vw, 560px); }
+}
+@media (max-width: 560px) {
+  body.museu { font-size: 15px; }
+  .museu main { padding: 10px 8px 32px; }
+  .museu .hud { gap: 8px; padding: 6px 8px; }
+  .museu .hud-marca { display: none; }
+  .museu .hud dl { gap: 6px; grid-template-columns: 1.4fr 1.3fr 1fr .7fr; }
+  .museu .hud dd { font-size: 1em; }
+  .museu .hud dt { font-size: .6em; letter-spacing: .1em; }
+  .museu .ficha, .museu .cartao { padding: 12px; }
+  .museu #personalidade { font-size: 1.25em; }
+  .museu .contexto { font-size: .92em; }
+  .museu .controles .botao:not(.icone) { flex: 1; }
+  .museu .controles #next { flex-basis: 100%; }
+  .museu .linha-apelido .botao { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .museu *, .museu *::before, .museu *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .museu .festa { display: none; }
+}

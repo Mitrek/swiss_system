@@ -10,4 +10,10 @@ if [ ! -x .venv/bin/python ]; then
         exit 1
     fi
 fi
+# instalações anteriores ao museu interativo: instala o que faltar, sem impedir o torneio
+if ! .venv/bin/python -c "import flask, waitress, chess" 2>/dev/null; then
+    echo "Instalando componentes novos (museu interativo). Precisa de internet..."
+    .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt \
+        || echo "Sem internet agora: o museu interativo fica indisponível; o torneio funciona normalmente."
+fi
 exec .venv/bin/python run.py "$@"

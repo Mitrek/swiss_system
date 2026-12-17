@@ -26,6 +26,7 @@ navegador ── web/ (Flask) ── servicos.py ──┬── persistencia/ (
 | `simulador.py` | Torneios completos, reproduzíveis por semente |
 | `persistencia/` | Esquema, transações, backups, registro de torneios e senha |
 | `web/` | Rotas, templates e estáticos |
+| `museu/` | Minigame do museu: desafios, regras, pontuação e banco próprio (`instance/museu.db`) |
 
 ## Decisões
 
@@ -54,6 +55,11 @@ resultados.
 
 **Sem framework de JavaScript.** Depois de cada lançamento, a página busca o próprio conteúdo
 atualizado no servidor; a lógica fica toda em Python.
+
+**Museu isolado do torneio.** `xadrez/museu/` não importa `servicos`, `persistencia` nem `motor`,
+e grava só em `instance/museu.db`, pelo seu próprio `Museu.transacao()`. Sessão, tempo e pontos
+ficam no servidor; o navegador envia apenas o lance. Se python-chess faltar, o museu fica
+indisponível e o resto do site continua. Detalhes em [MUSEU.md](MUSEU.md).
 
 ## Segurança
 

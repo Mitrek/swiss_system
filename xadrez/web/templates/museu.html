@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf() }}">
+  <meta name="theme-color" content="#1b2124">
+  <title>Chess Arcade · Museu interativo</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='museu.css') }}">
+  {% if disponivel %}<script src="{{ url_for('static', filename='museu.js') }}" defer></script>{% endif %}
+</head>
+<body class="museu" data-api="{{ url_for('museu.tela') }}api/" data-telao="{{ url_for('publico.tela') }}">
+<div class="crt" aria-hidden="true"></div>
+
+<!-- Painel superior: aparece durante a partida -->
+<header class="hud" id="hud" hidden>
+  <div class="hud-marca"><b>CHESS</b><b>ARCADE</b></div>
+  <dl>
+    <div><dt>PLAYER</dt><dd id="hud-player">—</dd></div>
+    <div><dt>SCORE</dt><dd id="hud-score" class="placar">000000</dd></div>
+    <div><dt>TIME</dt><dd id="hud-time" class="placar">00:00</dd></div>
+    <div><dt>STAGE</dt><dd id="hud-stage">1/{{ total }}</dd></div>
+  </dl>
+</header>
+
+<main>
+<!-- Tela inicial -->
+<section id="tela-inicio" class="tela">
+  <div class="logo">
+    <img src="{{ url_for('static', filename='brasao.png') }}" alt="Corpo de Bombeiros Militar de Minas Gerais" class="brasao">
+    <p class="selo">MUSEU INTERATIVO · 10º BBM</p>
+    <h1><span>CHESS</span> <span>ARCADE</span></h1>
+    <p class="sub">DESAFIO HISTÓRICO</p>
+    <p class="lema">Desafie sua mente. Resolva os enigmas dos grandes mestres da história.</p>
+  </div>
+
+  {% if disponivel %}
+  <form id="form-inicio" class="cartao inicio" autocomplete="off">
+    <label for="apelido"><span class="piscante" aria-hidden="true">▶</span> PLAYER 1 · DIGITE SEU APELIDO</label>
+    <div class="linha-apelido">
+      <input id="apelido" name="apelido" maxlength="16" required spellcheck="false" autocapitalize="characters"
+             placeholder="APELIDO" aria-describedby="apelido-dica">
+      <button class="botao primario grande" id="start" type="submit">START GAME</button>
+    </div>
+    <p id="apelido-dica" class="dica">Até 16 letras ou números. Não use nome completo nem dados pessoais.</p>
+    <p id="erro-inicio" class="erro" role="alert" hidden></p>
+  </form>
+
+  <div class="cartao recorde">
+    <span>HIGH SCORE</span>
+    <strong id="high-score" class="placar">------</strong>
+    <small id="high-nome"></small>
+  </div>
+
+  <section class="cartao ranking" aria-labelledby="titulo-top">
+    <h2 id="titulo-top">TOP 10</h2>
+    <table>
+      <thead><tr><th>#</th><th>JOGADOR</th><th>PONTOS</th><th>TEMPO</th></tr></thead>
+      <tbody class="ranking-corpo"><tr><td colspan="4" class="vazio">Seja o primeiro do ranking!</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="cartao como" aria-labelledby="titulo-como">
+    <h2 id="titulo-como">COMO JOGAR</h2>
+    <ol>
+      <li>São <b>{{ total }} fases</b>, uma para cada mesa da exposição.</li>
+      <li>Encontre o <b>melhor lance</b>: toque na peça e depois na casa de destino.</li>
+      <li>Acerto vale <b>{{ p.base }} pontos</b> mais bônus de velocidade de até <b>{{ p.bonus_maximo }}</b>. Fases difíceis multiplicam.</li>
+      <li>Cada erro custa <b>{{ p.erro }} pontos</b>. Depois de {{ p.erros_para_pular }} erros, você pode pular a fase.</li>
+      <li>O cronômetro só corre enquanto você pensa.</li>
+    </ol>
+  </section>
+  {% else %}
+  <div class="cartao"><p>O museu interativo está indisponível neste computador. Avise a organização.</p></div>
+  {% endif %}
+
+  <p class="rodape"><a href="{{ url_for('publico.tela') }}">◂ VOLTAR AO TELÃO DO TORNEIO</a></p>
+</section>
+
+<!-- Partida -->
+<section id="tela-jogo" class="tela" hidden>
+  <div class="jogo">
+    <article class="ficha" aria-live="polite">
+      <p class="fase-rotulo"><span id="fase-num">STAGE 1</span> <span id="estrelas" class="estrelas"></span></p>
+      <h2 id="personalidade"></h2>
+      <p id="titulo-desafio" class="titulo-desafio"></p>
+      <p id="contexto" class="contexto"></p>
+      <p id="enunciado" class="enunciado"></p>
+      <p class="metas"><span id="vez" class="vez"></span> <span id="progresso-lances"></span></p>
+    </article>
+
+    <div class="area-tabuleiro">
+      <div class="moldura">
+        <div id="tabuleiro" class="tabuleiro" role="grid" aria-label="Tabuleiro"></div>
+        <div id="carimbo" class="carimbo" hidden></div>
+      </div>
+      <div class="faixa">
+        <p id="mensagem" class="mensagem" role="status">&nbsp;</p>
+        <ol id="sequencia" class="sequencia" aria-label="Sequência de acertos e erros"></ol>
+      </div>
+      <div class="controles">
+        <button type="button" class="botao" id="restart">RESTART</button>
+        <button type="button" class="botao icone" id="girar" title="Girar o tabuleiro" aria-label="Girar o tabuleiro">⇅</button>
+        <button type="button" class="botao icone" id="som" title="Som" aria-pressed="true" aria-label="Som">♪</button>
+        <button type="button" class="botao primario" id="next" hidden>NEXT ▸</button>
+      </div>
+    </div>
+
+    <article id="revelado" class="ficha revelado" hidden>
+      <h3>SOLUÇÃO</h3>
+      <p id="pontos-fase" class="pontos-fase"></p>
+      <p id="explicacao"></p>
+      <div id="variantes-bloco"><h4 id="variantes-titulo">LANCES</h4><ul id="variantes" class="variantes"></ul></div>
+      <button type="button" class="botao" id="demo">▶ VER A SEQUÊNCIA</button>
+      <p id="ressalva" class="ressalva"></p>
+      <p id="fonte" class="fonte"></p>
+    </article>
+  </div>
+  <p class="rodape"><button type="button" class="link" id="sair">◂ SAIR PARA A TELA INICIAL</button></p>
+</section>
+
+<!-- Encerramento -->
+<section id="tela-fim" class="tela" hidden>
+  <div class="cartao fim">
+    <p id="fim-selo" class="selo">GAME OVER</p>
+    <h1 id="fim-titulo">CHAMPION</h1>
+    <p id="fim-recorde" class="recorde-novo" hidden>★ NEW HIGH SCORE ★</p>
+    <p id="fim-nome" class="fim-nome"></p>
+    <dl class="fim-numeros">
+      <div><dt>SCORE</dt><dd id="fim-pontos" class="placar"></dd></div>
+      <div><dt>TIME</dt><dd id="fim-tempo" class="placar"></dd></div>
+      <div><dt>SOLVED</dt><dd id="fim-resolvidos"></dd></div>
+      <div><dt>MISSES</dt><dd id="fim-erros"></dd></div>
+      <div><dt>RANK</dt><dd id="fim-posicao"></dd></div>
+    </dl>
+    <ol id="fim-sequencia" class="sequencia" aria-label="Sequência de acertos e erros"></ol>
+    <div class="controles">
+      <button type="button" class="botao primario" id="de-novo">PLAY AGAIN</button>
+      <button type="button" class="botao" id="ver-ranking">VIEW LEADERBOARD</button>
+      <button type="button" class="botao" id="voltar">BACK TO MUSEUM</button>
+    </div>
+  </div>
+  <section id="fim-ranking" class="cartao ranking" hidden>
+    <h2>TOP 10</h2>
+    <table>
+      <thead><tr><th>#</th><th>JOGADOR</th><th>PONTOS</th><th>TEMPO</th></tr></thead>
+      <tbody class="ranking-corpo"></tbody>
+    </table>
+  </section>
+</section>
+</main>
+
+<div id="faixa-fase" class="faixa-fase" hidden><p></p><strong>READY!</strong></div>
+<div id="festa" class="festa" aria-hidden="true"></div>
+<div id="conexao" class="conexao" role="alert" hidden>SEM CONEXÃO COM O SERVIDOR. TENTE DE NOVO.</div>
+<dialog id="dialogo" class="cartao"><p></p><div class="controles"><button type="button" class="botao" value="nao">CANCELAR</button><button type="button" class="botao primario" value="sim">SIM</button></div></dialog>
+</body>
+</html>

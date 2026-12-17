@@ -83,6 +83,11 @@ def main() -> int:
     print(f"  Telão (este computador):          {local}/")
     for ip in enderecos():
         print(f"  Outros aparelhos da rede:         http://{ip}:{a.porta}/")
+    for ip in enderecos():
+        print(f"  Museu interativo (visitantes):    http://{ip}:{a.porta}/museu/")
+    if not app.museu.disponivel:
+        print("\n  ATENÇÃO: museu interativo indisponível "
+              f"({'; '.join(app.museu.problemas) or 'nenhum desafio ativo'}).")
     print("\n  Mantenha esta janela aberta durante o torneio. Ctrl+C encerra.")
     print("=" * 62 + "\n", flush=True)
     if not a.sem_navegador:

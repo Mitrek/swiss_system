@@ -19,6 +19,7 @@ senha administrativa.
 | `/` | Telão: confrontos, classificação, árbitro | não |
 | `/admin` | Administração | sim |
 | `/demo/admin` | Demonstração, com dados fictícios e separados | sim |
+| `/museu/` | Museu interativo (Chess Arcade) para os visitantes | não |
 
 Opções: `--porta 8001`, `--sem-navegador`, `--dados PASTA`.
 
@@ -38,6 +39,7 @@ Opções: `--porta 8001`, `--sem-navegador`, `--dados PASTA`.
 
 - [ ] Abrir o programa uma vez **com internet**, no computador que será usado
 - [ ] Testar o telão e um celular na rede do local
+- [ ] Abrir `/museu/` num celular e jogar uma partida até o fim
 - [ ] Jogar a demonstração inteira
 - [ ] Cadastrar os participantes (ou importar CSV: `nome;rating`)
 - [ ] Desativar a suspensão e as atualizações automáticas do Windows; manter na tomada
@@ -88,4 +90,5 @@ Os relatórios ficam em `relatorios/`, com a semente de cada falha.
 
 - [docs/ALGORITMO.md](docs/ALGORITMO.md): emparceiramento, garantias e desempates
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): organização do código e decisões
+- [docs/MUSEU.md](docs/MUSEU.md): museu interativo, pontuação e cadastro de desafios
 - [AGENTS.md](AGENTS.md): regras para quem for alterar o projeto
